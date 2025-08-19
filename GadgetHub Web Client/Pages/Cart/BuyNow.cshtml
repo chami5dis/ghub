@@ -1,0 +1,10 @@
+﻿@page
+@model GadgetHub_Web_Client.Pages.Cart.BuyNowModel
+@{
+    ViewData["Title"] = "Buy Now";
+}
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger text-center">@Model.Error</div>
+}

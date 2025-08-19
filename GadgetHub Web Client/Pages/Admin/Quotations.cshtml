@@ -1,0 +1,237 @@
+﻿@page
+@model GadgetHub_Web_Client.Pages.Admin.QuotationsModel
+@{
+    ViewData["Title"] = "View & Compare Quotations";
+    Layout = "_AdminLayout";
+}
+
+<h2 class="mb-4 fw-bold" style="color:#2563eb;">View & Compare Quotations</h2>
+
+@if (!string.IsNullOrEmpty(Model.Success))
+{
+    <div class="alert alert-success text-center">@Model.Success</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger text-center">@Model.Error</div>
+}
+
+@if (Model.QuotationRequests.Count == 0)
+{
+    <div class="alert alert-info">No quotations yet.</div>
+}
+else
+{
+    var orders = Model.QuotationRequests
+        .Select(qr => qr.OrderID)
+        .Distinct()
+        .OrderBy(id => id)
+        .ToList();
+
+    foreach (var orderId in orders)
+    {
+        var order = Model.CustomerOrders.FirstOrDefault(o => o.OrderID == orderId);
+        var isConfirmed = order != null && order.Status == "Confirmed";
+        <div class="mb-4 border rounded p-3 bg-light">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold fs-5">Order ID: @orderId</span>
+                @if (isConfirmed)
+                {
+                    <span class="badge bg-success fs-6">Completed</span>
+                }
+            </div>
+            <table class="table table-bordered table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Quotation ID</th>
+                        <th>Request ID</th>
+                        <th>Order ID</th>
+                        <th>Product ID</th>
+                        <th>Product</th>
+                        <th>Needed Qty</th>
+                        <th>Selling Price (LKR)</th>
+                        <th>Distributor</th>
+                        <th>Seller Price/Unit</th>
+                        <th>Seller Qty</th>
+                        <th>Delivery Days</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        bool hasAnyQuotations = false;
+                        var qrList = Model.QuotationRequests.Where(q => q.OrderID == orderId).ToList();
+                        var productsWithNoQuotations = new List<dynamic>();
+
+                        foreach (var qr in qrList)
+                        {
+                            var prod = Model.Products.FirstOrDefault(p => p.ProductID == qr.ProductID);
+                            var quotations = Model.Quotations.Where(q => q.RequestID == qr.RequestID).OrderBy(q => q.PricePerUnit).ToList();
+                            if (quotations.Count == 0)
+                            {
+                                productsWithNoQuotations.Add(new { ProductID = qr.ProductID, Name = prod?.Name ?? "-" });
+                            }
+                            else
+                            {
+                                hasAnyQuotations = true;
+                                foreach (var q in quotations)
+                                {
+                                    var dist = Model.Distributors.FirstOrDefault(d => d.DistributorID == q.DistributorID);
+                                    var distName = dist?.CompanyName ?? dist?.Username ?? ("Distributor " + q.DistributorID);
+                                    <tr>
+                                        <td>@q.QuotationID</td>
+                                        <td>@q.RequestID</td>
+                                        <td>@orderId</td>
+                                        <td>@qr.ProductID</td>
+                                        <td>
+                                            @if (prod != null)
+                                            {
+                                                <img src="https://localhost:7017/images/products/@(prod.ProductID).jpg" alt="@prod.Name" style="width:40px;height:40px;object-fit:cover;" class="me-2" />
+                                                <span>@prod.Name</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Product @qr.ProductID</span>
+                                            }
+                                        </td>
+                                        <td>@qr.NeededQuantity</td>
+                                        <td>
+                                            @if (prod != null)
+                                            {
+                                                @String.Format("{0:N2}", prod.Price)
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>@distName</td>
+                                        <td>@String.Format("{0:N2}", q.PricePerUnit)</td>
+                                        <td>@q.QuantityAvailable</td>
+                                        <td>@q.EstimatedDeliveryDays</td>
+                                        <td>
+                                            <div class="d-flex flex-column gap-1">
+                                                <button type="button" class="btn btn-info btn-sm" onclick="showCompare(@orderId)">Compare</button>
+                                                @if (!isConfirmed)
+                                                {
+                                                    <form method="post" action="?handler=PlaceOrder" class="d-inline">
+                                                        <input type="hidden" name="quotationId" value="@q.QuotationID" />
+                                                        <input type="hidden" name="distributorId" value="@q.DistributorID" />
+                                                        <input type="hidden" name="productId" value="@qr.ProductID" />
+                                                        <input type="hidden" name="customerOrderId" value="@orderId" />
+                                                        <input type="number" name="quantity" min="1" max="@q.QuantityAvailable" value="@qr.NeededQuantity" class="form-control form-control-sm d-inline-block" style="width:80px;" />
+                                                        <button type="submit" class="btn btn-success btn-sm ms-1">Order</button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">Completed</span>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        }
+
+                        if (!hasAnyQuotations)
+                        {
+                            <tr>
+                                <td colspan="12" class="text-center text-muted">
+                                    No distributor quotations yet for any product in this order.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var p in productsWithNoQuotations)
+                            {
+                                <tr>
+                                    <td colspan="12" class="text-center text-muted">
+                                        No distributor quotations yet for product @p.ProductID (@p.Name).
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    }
+                </tbody>
+            </table>
+            <div class="mt-3">
+                @if (!isConfirmed)
+                {
+                    <form method="post" action="?handler=ConfirmCustomerOrder" class="d-inline">
+                        <input type="hidden" name="orderId" value="@orderId" />
+                        <input type="date" name="estimatedDeliveryDate" class="form-control form-control-sm d-inline-block" style="width: 160px;" />
+                        <button type="submit" class="btn btn-primary">Confirm Customer Order and Send Notification</button>
+                    </form>
+                    <span class="text-danger ms-2">* Please confirm only after all products/quantities are ordered from distributors.</span>
+                    @if (Model.ConfirmOrderId == orderId && !string.IsNullOrEmpty(Model.ConfirmOrderError))
+                    {
+                        <div class="text-danger mt-2">@Model.ConfirmOrderError</div>
+                    }
+                }
+            </div>
+        </div>
+    }
+}
+
+<!-- Compare Modal (grouped by product, scrollable) -->
+<div id="compareCard" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); z-index:9999; background:#fff; border:2px solid #2563eb; border-radius:10px; padding:30px; min-width:600px; max-height:80vh; overflow-y:auto; box-shadow:0 0 20px #0002;">
+    <h5 class="mb-3">Compare Quotations (Grouped by Product)</h5>
+    <div id="compareContent"></div>
+    <button class="btn btn-outline-secondary btn-sm mt-3" onclick="document.getElementById('compareCard').style.display='none'">Close</button>
+</div>
+
+@section Scripts {
+    <script>
+        function showCompare(orderId) {
+            var html = '';
+            var group = Array.from(document.querySelectorAll('.border.rounded.p-3.bg-light')).find(g => g.querySelector('.fw-bold.fs-5').innerText.includes(orderId));
+            var isConfirmed = group.querySelector('.badge.bg-success.fs-6') !== null;
+            var rows = Array.from(group.querySelectorAll('tbody tr')).filter(row => {
+                // Exclude rows with colspan containing "No distributor quotations yet"
+                var cell = row.querySelector('td[colspan]');
+                if (!cell) return true; // normal row
+                return !cell.innerText.includes('No distributor quotations yet');
+            });
+            var products = {};
+            rows.forEach(function (row) {
+                var productId = row.children[3].innerText;
+                if (!products[productId]) products[productId] = [];
+                products[productId].push(row);
+            });
+            for (var pid in products) {
+                html += '<div class="mb-2"><b>Product ID: ' + pid + '</b></div>';
+                html += '<table class="table table-bordered table-sm mb-3"><thead><tr><th>Quotation ID</th><th>Request ID</th><th>Order ID</th><th>Product ID</th><th>Product</th><th>Needed Qty</th><th>Selling Price</th><th>Distributor</th><th>Seller Price/Unit</th><th>Seller Qty</th><th>Delivery Days</th><th>Order</th></tr></thead><tbody>';
+                products[pid].forEach(function (row) {
+                    html += '<tr>';
+                    for (var i = 0; i < row.children.length; i++) {
+                        if (i === 11) { // Actions column
+                            html += '<td>';
+                            if (isConfirmed) {
+                                html += '<span class="badge bg-success">Completed</span>';
+                            } else {
+                                var orderForm = row.children[i].querySelector('form');
+                                if (orderForm) {
+                                    html += orderForm.outerHTML;
+                                }
+                            }
+                            html += '</td>';
+                        } else {
+                            html += '<td>' + row.children[i].innerHTML + '</td>';
+                        }
+                    }
+                    html += '</tr>';
+                });
+                html += '</tbody></table>';
+            }
+            if (isConfirmed) {
+                html += '<div class="alert alert-success mt-3">Order is confirmed, so you cannot make any distributor orders for this order.</div>';
+            } else {
+                html += '<div class="mt-3"><form method="post" action="?handler=ConfirmCustomerOrder"><input type="hidden" name="orderId" value="' + orderId + '" /><input type="date" name="estimatedDeliveryDate" class="form-control form-control-sm d-flex gap-1" style="width: 160px;" /><button type="submit" class="btn btn-primary">Confirm Customer Order and Send Notification</button></form><span class="text-danger ms-2">* Please confirm only after all products/quantities are ordered from distributors.</span></div>';
+            }
+            document.getElementById('compareContent').innerHTML = html;
+            document.getElementById('compareCard').style.display = 'block';
+        }
+    </script>
+}

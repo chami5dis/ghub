@@ -1,0 +1,191 @@
+﻿@page
+@model GadgetHub_Web_Client.Pages.Distributor.DashboardModel
+@{
+    ViewData["Title"] = "Distributor Dashboard";
+}
+
+<h2 class="mb-4 text-center fw-bold" style="color:#2563eb;">Distributor Dashboard</h2>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert alert-success text-center">@Model.Message</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger text-center">@Model.Error</div>
+}
+
+<h4 class="mt-4">Quotation Requests</h4>
+<div class="alert alert-warning">You can only send one quotation per request and also if Gadget Hub marks the request as completed, you cannot send quotations to that request.</div>
+
+@if (Model.QuotationRequests.Count == 0)
+{
+    <div class="alert alert-info">No quotation requests at the moment.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Request ID</th>
+                <th>Order ID</th>
+                <th>Product</th>
+                <th>Needed Quantity</th>
+                <th>Status</th>
+                <th>Respond</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var req in Model.QuotationRequests)
+            {
+                var existingQuotation = Model.MyQuotations.FirstOrDefault(q => q.RequestID == req.RequestID);
+                <tr>
+                    <td>@req.RequestID</td>
+                    <td>@req.OrderID</td>
+                    <td>
+                        <img src="https://localhost:7017/images/products/@($"{req.ProductID}.jpg")" alt="Product" style="height:40px;width:40px;object-fit:cover;" class="me-2">
+                        <span>@req.ProductName</span>
+                    </td>
+                    <td>@req.NeededQuantity</td>
+                    <td>@req.Status</td>
+                    <td>
+                        @if (existingQuotation != null || req.Status == "Completed")
+                        {
+                            <span class="badge bg-success">Responded</span>
+                        }
+                        else
+                        {
+                            <form method="post" action="?handler=Respond">
+                                <input type="hidden" name="requestId" value="@req.RequestID" />
+                                <div class="input-group input-group-sm">
+                                    <input type="number" name="pricePerUnit" class="form-control" placeholder="Price/unit" min="1" step="0.01" />
+                                    <input type="number" name="quantityAvailable" class="form-control" placeholder="Qty avail." min="1" />
+                                    <input type="number" name="estimatedDeliveryDays" class="form-control" placeholder="Days" min="1" />
+                                    <button type="submit" class="btn btn-primary">Send</button>
+                                </div>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h4 class="mt-5">My Quotations</h4>
+@if (Model.MyQuotations.Count == 0)
+{
+    <div class="alert alert-info">No quotations sent yet.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Quotation ID</th>
+                <th>Request ID</th>
+                <th>Product</th>
+                <th>Price per Unit (Rs.)</th>
+                <th>Quantity Available</th>
+                <th>Delivery Time (Days)</th>
+                <th>Quotation Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var q in Model.MyQuotations.OrderByDescending(q => q.QuotationDate))
+            {
+                var request = Model.QuotationRequests.FirstOrDefault(r => r.RequestID == q.RequestID);
+                if (request != null && Model.ProductsLookup.TryGetValue(request.ProductID, out var product))
+                {
+                    <tr>
+                        <td>@q.QuotationID</td>
+                        <td>@q.RequestID</td>
+                        <td>
+                            <img src="https://localhost:7017/images/products/@($"{product.ProductID}.jpg")" alt="@product.Name" style="width:50px;height:50px;object-fit:cover;" class="me-2" />
+                            <span>@product.Name</span>
+                        </td>
+                        <td>@String.Format("{0:N2}", q.PricePerUnit)</td>
+                        <td>@q.QuantityAvailable</td>
+                        <td>@q.EstimatedDeliveryDays</td>
+                        <td>@q.QuotationDate.ToString("yyyy-MM-dd hh:mm tt")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+}
+
+<h4 class="mt-5">My Distributor Orders</h4>
+<div class="alert alert-warning">If you cancel an order, you cannot reverse it. If it happened accidentally, contact Gadget Hub and we will place a new order.</div>
+
+@if (Model.MyOrders.Count == 0)
+{
+    <div class="alert alert-info">No distributor orders yet.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Order Ref</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in Model.MyOrders.OrderByDescending(o => o.OrderDate))
+            {
+                <tr>
+                    <td>@o.DistributorOrderID</td>
+                    <td>
+                        <img src="https://localhost:7017/images/products/@($"{o.ProductID}.jpg")" alt="Product" style="height:40px;width:40px;object-fit:cover;" class="me-2">
+                        <span>@o.ProductName</span>
+                    </td>
+                    <td>@o.Quantity</td>
+                    <td>@o.Status</td>
+                    <td>@o.DistributorOrderRef</td>
+                    <td>@o.OrderDate.ToString("yyyy-MM-dd hh:mm tt")</td>
+                    <td>
+                        @if (o.Status == "Pending")
+                        {
+                            <form method="post" action="?handler=ConfirmOrder">
+                                <input type="hidden" name="orderId" value="@o.DistributorOrderID" />
+                                <div class="d-flex gap-1">
+                                    <input type="text" name="orderRef" class="form-control form-control-sm" placeholder="Order Ref" />
+                                    <button type="submit" class="btn btn-success btn-sm">Confirm</button>
+                                </div>
+                            </form>
+                            <form method="post" action="?handler=CancelOrder">
+                                <input type="hidden" name="orderId" value="@o.DistributorOrderID" />
+                                <button type="submit" class="btn btn-danger btn-sm mt-1">Cancel</button>
+                            </form>
+                        }
+                        else if (o.Status != "Cancelled")
+                        {
+                            <form method="post" action="?handler=ChangeStatus">
+                                <input type="hidden" name="orderId" value="@o.DistributorOrderID" />
+                                <input type="hidden" name="orderRef" value="@o.DistributorOrderRef" />
+                                <div class="d-flex gap-1">
+                                    <select name="newStatus" class="form-select form-select-sm">
+                                        <option value="Confirmed" @(o.Status == "Confirmed" ? "selected" : "")>Confirmed</option>
+                                        <option value="Shipped" @(o.Status == "Shipped" ? "selected" : "")>Shipped</option>
+                                        <option value="Cancelled">Cancelled</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-danger">Cancelled</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

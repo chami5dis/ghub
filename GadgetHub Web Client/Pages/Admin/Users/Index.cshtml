@@ -1,0 +1,142 @@
+﻿@page
+@model GadgetHub_Web_Client.Pages.Admin.Users.UsersModel
+@{
+    ViewData["Title"] = "Manage Users";
+    Layout = "_AdminLayout";
+}
+
+<h2 class="mb-4 fw-bold" style="color:#2563eb;">Manage Users</h2>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger text-center">@Model.Error</div>
+}
+
+<!-- Messages from add/edit pages -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success text-center">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger text-center">@TempData["Error"]</div>
+}
+
+<!-- Admins Table -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fs-5 fw-bold">Administrators</span>
+        <a href="/Admin/Users/AddAdmin" class="btn btn-primary btn-sm">Add Admin</a>
+    </div>
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Contact</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model.Admins)
+            {
+                <tr>
+                    <td>@a.AdminID</td>
+                    <td>@a.Username</td>
+                    <td>@a.FullName</td>
+                    <td>@a.ContactNumber</td>
+                    <td>@a.Email</td>
+                    <td>
+                        <a href="/Admin/Users/EditAdmin/@a.AdminID" class="btn btn-outline-primary btn-sm me-1">Edit</a>
+                        <form method="post" action="?handler=DeleteAdmin" class="d-inline">
+                            <input type="hidden" name="adminID" value="@a.AdminID" />
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this admin?');">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Distributors Table -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fs-5 fw-bold">Distributors</span>
+        <a href="/Admin/Users/AddDistributor" class="btn btn-primary btn-sm">Add Distributor</a>
+    </div>
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Company Name</th>
+                <th>Contact</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model.Distributors)
+            {
+                <tr>
+                    <td>@d.DistributorID</td>
+                    <td>@d.Username</td>
+                    <td>@d.CompanyName</td>
+                    <td>@d.ContactNumber</td>
+                    <td>@d.Email</td>
+                    <td>
+                        <a href="/Admin/Users/EditDistributor/@d.DistributorID" class="btn btn-outline-primary btn-sm me-1">Edit</a>
+                        <form method="post" action="?handler=DeleteDistributor" class="d-inline">
+                            <input type="hidden" name="distributorID" value="@d.DistributorID" />
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this distributor?');">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Customers Table -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fs-5 fw-bold">Customers</span>
+        <a href="/Admin/Users/AddCustomer" class="btn btn-primary btn-sm">Add Customer</a>
+    </div>
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Address</th>
+                <th>Contact</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model.Customers)
+            {
+                <tr>
+                    <td>@c.CustomerID</td>
+                    <td>@c.Username</td>
+                    <td>@c.FullName</td>
+                    <td>@c.Email</td>
+                    <td>@c.Address</td>
+                    <td>@c.ContactNumber</td>
+                    <td>
+                        <a href="/Admin/Users/EditCustomer/@c.CustomerID" class="btn btn-outline-primary btn-sm me-1">Edit</a>
+                        <form method="post" action="?handler=DeleteCustomer" class="d-inline">
+                            <input type="hidden" name="customerID" value="@c.CustomerID" />
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this customer?');">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

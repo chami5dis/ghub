@@ -1,0 +1,106 @@
+﻿@page
+@model GadgetHub_Web_Client.Pages.Admin.DistributorOrdersModel
+@{
+    ViewData["Title"] = "Distributor Orders";
+    Layout = "_AdminLayout";
+}
+
+<h2 class="mb-4 fw-bold" style="color:#2563eb;">Distributor Orders</h2>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger text-center">@Model.Error</div>
+}
+
+<div class="alert alert-info mb-3">
+    You can only cancel a distributor order while the order is <b>Pending</b>. After that, you cannot.
+</div>
+
+@if (Model.Orders.Count == 0)
+{
+    <div class="alert alert-info">No distributor orders yet.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Distributor</th>
+                <th>Product ID</th>
+                <th>Product</th>
+                <th>Image</th>
+                <th>Seller Price (LKR)</th>
+                <th>Ordered Qty</th>
+                <th>Status</th>
+                <th>Distributor Order Ref</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in Model.Orders.OrderByDescending(o => o.OrderDate))
+            {
+                var dist = Model.Distributors.FirstOrDefault(d => d.DistributorID == o.DistributorID);
+                var distName = dist?.CompanyName ?? dist?.Username ?? ("Distributor " + o.DistributorID);
+                var prod = Model.Products.FirstOrDefault(p => p.ProductID == o.ProductID);
+                <tr>
+                    <td>@o.DistributorOrderID</td>
+                    <td>@distName</td>
+                    <td>@o.ProductID</td>
+                    <td>@(prod?.Name ?? "-")</td>
+                    <td>
+                        @if (prod != null)
+                        {
+                            <img src="https://localhost:7017/images/products/@(prod.ProductID).jpg" alt="@prod.Name" style="width:50px;height:50px;object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </td>
+                    <td>
+                        @if (prod != null)
+                        {
+                            @String.Format("{0:N2}", prod.Price)
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </td>
+                    <td>@o.Quantity</td>
+                    <td>
+                        @if (o.Status == "Pending")
+                        {
+                            <span class="badge bg-warning text-dark">@o.Status</span>
+                        }
+                        else if (o.Status == "Completed" || o.Status == "Confirmed" || o.Status == "Processing")
+                        {
+                            <span class="badge bg-success">@o.Status</span>
+                        }
+                        else if (o.Status == "Cancelled")
+                        {
+                            <span class="badge bg-danger">@o.Status</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">@o.Status</span>
+                        }
+                    </td>
+                    <td>@o.DistributorOrderRef</td>
+                    <td>@o.OrderDate.ToString("yyyy-MM-dd hh:mm tt")</td>
+                    <td>
+                        @if (o.Status == "Pending")
+                        {
+                            <form method="post" action="?handler=Cancel" class="d-inline">
+                                <input type="hidden" name="distributorOrderId" value="@o.DistributorOrderID" />
+                                <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

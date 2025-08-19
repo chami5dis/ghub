@@ -1,0 +1,113 @@
+﻿@page
+@model GadgetHub_Web_Client.Pages.Admin.Orders.OrdersModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Manage Customer Orders";
+}
+
+<h2 class="mb-4 fw-bold" style="color:#2563eb;">Manage Customer Orders</h2>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert alert-success text-center">@Model.Message</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger text-center">@Model.Error</div>
+}
+
+@if (Model.Orders.Count == 0)
+{
+    <div class="alert alert-info">No customer orders yet.</div>
+}
+else
+{
+    <form method="post">
+        <table class="table table-bordered table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer ID</th>
+                    <th>Status</th>
+                    <th>Total (LKR)</th>
+                    <th>Order Date</th>
+                    <th>Estimated Delivery</th>
+                    <th>Order Address</th>
+                    <th>Contact Number</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.Orders.OrderByDescending(o => o.OrderDate))
+                {
+                    <tr>
+                        <td>@order.OrderID</td>
+                        <td>@order.CustomerID</td>
+                        <td>
+                            @if (order.Status == "Pending")
+                            {
+                                <span class="badge bg-warning text-dark">@order.Status</span>
+                            }
+                            else if (order.Status == "Completed" || order.Status == "Processing" || order.Status == "Confirmed")
+                            {
+                                <span class="badge bg-success">@order.Status</span>
+                            }
+                            else if (order.Status == "Cancelled")
+                            {
+                                <span class="badge bg-danger">@order.Status</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">@order.Status</span>
+                            }
+                        </td>
+                        <td>@String.Format("{0:N2}", order.TotalAmount)</td>
+                        <td>@order.OrderDate.ToString("yyyy-MM-dd hh:mm tt")</td>
+                        <td>
+                            @if (order.Status == "Pending" && string.IsNullOrWhiteSpace(order.EstimatedDeliveryDate))
+                            {
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            }
+                            else if (order.Status == "Cancelled")
+                            {
+                                <span class="badge bg-danger">Cancelled</span>
+                            }
+                            else if (!string.IsNullOrWhiteSpace(order.EstimatedDeliveryDate))
+                            {
+                                @DateTime.Parse(order.EstimatedDeliveryDate).ToString("yyyy-MM-dd")
+                            }
+                        </td>
+                        <td>@order.OrderAddress</td>
+                        <td>@order.ContactNumber</td>
+                        <td>
+                            <a href="/Admin/Orders/Details/@order.OrderID" class="btn btn-outline-primary btn-sm mb-1">View Details</a>
+                            @if (order.Status == "Pending")
+                            {
+                                <div class="d-flex gap-1 mb-1">
+                                    <input type="date" name="deliveryDate" class="form-control form-control-sm d-inline-block" style="width: 140px;" placeholder="Estimated Delivery Date"/>
+                                    <span class="text-muted ms-1" style="font-size: 0.9em;">Estimated Delivery Date</span>
+                                    <button type="submit" name="handler" value="Confirm" formaction="?handler=Confirm&orderId=@order.OrderID" class="btn btn-success btn-sm ms-1">Confirm Customer Order and Send Notification</button>
+                                </div>
+                                <button type="submit" name="handler" value="Cancel" formaction="?handler=Cancel&orderId=@order.OrderID" class="btn btn-danger btn-sm mb-1">Cancel Order</button>
+                                <button type="submit" name="handler" value="RequestQuotation" formaction="?handler=RequestQuotation&orderId=@order.OrderID" class="btn btn-warning btn-sm mb-1">Request Quotation</button>
+                            }
+else
+                            {
+                                <form method="post">
+                                    <input type="hidden" name="orderId" value="@order.OrderID" />
+                                    <select name="newStatus" class="form-select form-select-sm d-inline-block" style="width: 130px;">
+                                        <option value="Confirmed" @(order.Status == "Confirmed" ? "selected" : "")>Confirmed</option>
+                                        <option value="Processing" @(order.Status == "Processing" ? "selected" : "")>Processing</option>
+                                        <option value="Completed" @(order.Status == "Completed" ? "selected" : "")>Completed</option>
+                                        <option value="Cancelled" @(order.Status == "Cancelled" ? "selected" : "")>Cancelled</option>
+                                    </select>
+                                    <button type="submit" formaction="?handler=ChangeStatus" class="btn btn-primary btn-sm ms-1">Update Status</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </form>
+}

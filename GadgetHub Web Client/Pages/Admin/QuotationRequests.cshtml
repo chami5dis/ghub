@@ -1,0 +1,105 @@
+﻿@page
+@model GadgetHub_Web_Client.Pages.Admin.QuotationRequestsModel
+@{
+    ViewData["Title"] = "Request Quotations";
+    Layout = "_AdminLayout";
+}
+
+<h2 class="mb-4 fw-bold" style="color:#2563eb;">Request Quotations</h2>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert alert-success text-center">@Model.Message</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger text-center">@Model.Error</div>
+}
+@if (Model.QuotationRequests.Count == 0)
+{
+    <div class="alert alert-info">No quotation requests yet.</div>
+}
+else
+{
+    <div class="mb-3 text-end">
+        <a href="/Admin/Quotations" class="btn btn-outline-primary btn-sm">
+            <i class="fas fa-list"></i> View All Quotations
+        </a>
+    </div>
+    <form method="post">
+        <table class="table table-bordered table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Order ID</th>
+                    <th>Product ID</th>
+                    <th>Product</th>
+                    <th>Needed Quantity</th>
+                    <th>Selling Price (LKR)</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var req in Model.QuotationRequests)
+                {
+                    var hasProduct = Model.Products.TryGetValue(req.ProductID, out var prod);
+                    <tr>
+                        <td>@req.RequestID</td>
+                        <td>@req.OrderID</td>
+                        <td>@req.ProductID</td>
+                        <td>
+                            @if (hasProduct)
+                            {
+                                <img src="https://localhost:7017/images/products/@(prod.ProductID).jpg" alt="@prod.Name" style="width:40px;height:40px;object-fit:cover;" class="me-2" />
+                                <span>@prod.Name</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Product @req.ProductID</span>
+                            }
+                        </td>
+                        <td>@req.NeededQuantity</td>
+                        <td>
+                            @if (hasProduct)
+                            {
+                                @String.Format("{0:N2}", prod.Price)
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                        </td>
+                        <td>
+                            @if (req.Status == "Completed")
+                            {
+                                <span class="badge bg-success">@req.Status</span>
+                            }
+                            else if (req.Status == "Pending")
+                            {
+                                <span class="badge bg-warning text-dark">@req.Status</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">@req.Status</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="/Admin/Quotations?requestId=@req.RequestID" class="btn btn-outline-info btn-sm mb-1">
+                                <i class="fas fa-eye"></i> View Quotations
+                            </a>
+                            @if (req.Status != "Completed")
+                            {
+                                <button type="submit" name="handler" value="MarkAsCompleted" formaction="?handler=MarkAsCompleted&requestId=@req.RequestID" class="btn btn-success btn-sm">Mark as Completed</button>
+                            }
+                            else
+                            {
+                                <span class="text-success">Completed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </form>
+}

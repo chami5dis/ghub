@@ -1,0 +1,65 @@
+﻿@page
+@model GadgetHub_Web_Client.Pages.Notifications.IndexModel
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<h2 class="mb-4 text-center fw-bold" style="color:#2563eb;">Notifications</h2>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert alert-success text-center">@Model.Message</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger text-center">@Model.Error</div>
+}
+
+@if (Model.Notifications.Count == 0)
+{
+    <div class="alert alert-warning text-center">You have no notifications.</div>
+}
+else
+{
+    <form method="post">
+        <table class="table table-bordered table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Message</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var n in Model.Notifications.OrderByDescending(n => n.CreatedAt))
+                {
+                    <tr>
+                        <td>
+                            @if (n.ReadStatus)
+                            {
+                                <span class="badge bg-success">Read</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Unread</span>
+                            }
+                        </td>
+                        <td>@n.Message</td>
+                        <td>@n.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            @if (!n.ReadStatus)
+                            {
+                                <button type="submit" name="handler" value="MarkRead" formaction="?handler=MarkRead&notificationId=@n.NotificationID" class="btn btn-primary btn-sm">Mark as Read</button>
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </form>
+}

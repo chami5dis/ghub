@@ -1,0 +1,9 @@
+GadgetHub.zip
+.vs/
+packages/
+GadgetHub Api Host/bin/
+GadgetHub Api Host/obj/
+GadgetHub Web Client/bin/
+GadgetHub Web Client/obj/
+GadgetHub WinForms Admin Panel/bin/
+GadgetHub WinForms Admin Panel/obj/

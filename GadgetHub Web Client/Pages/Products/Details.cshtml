@@ -1,0 +1,50 @@
+﻿@page "{id:int}"
+@model GadgetHub_Web_Client.Pages.Products.DetailsModel
+@{
+    ViewData["Title"] = "Product Details";
+    var isCustomer = false;
+    var userRole = Request.Cookies["userRole"];
+    if (!string.IsNullOrEmpty(userRole) && userRole == "Customer")
+    {
+        isCustomer = true;
+    }
+}
+
+@if (Model.Product == null)
+{
+    <div class="alert alert-danger text-center">Product not found.</div>
+}
+else
+{
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <img src="https://localhost:7017/images/products/@($"{Model.Product.ProductID}.jpg")" class="card-img-top" alt="@Model.Product.Name" style="height:300px;object-fit:cover;">
+                <div class="card-body">
+                    <h2 class="card-title fw-bold mb-2">@Model.Product.Name</h2>
+                    <h5 class="card-subtitle mb-2 text-muted">@Model.Product.Brand</h5>
+                    <p class="mb-2"><span class="fw-semibold">Color:</span> @Model.Product.Color</p>
+                    <p class="mb-2"><span class="fw-semibold">Size:</span> @Model.Product.Size</p>
+                    <p class="mb-2"><span class="fw-semibold">Details:</span> @Model.Product.Details</p>
+                    <h4 class="fw-bold mt-3" style="color:#2563eb;">Rs. @String.Format("{0:N2}", Model.Product.Price)</h4>
+                </div>
+            </div>
+            <div class="mt-4 text-center">
+                @if (isCustomer)
+                {
+                    <a href="/Cart/Add?productId=@Model.Product.ProductID" class="btn btn-primary me-2">Add to Cart</a>
+                    <a href="/Cart/BuyNow?productId=@Model.Product.ProductID" class="btn btn-success">Buy Now</a>
+                }
+                else
+                {
+                    <div class="alert alert-warning d-inline-block">
+                        Please <a href="/Account/CustomerLogin">login as a customer</a> to buy or add to cart.
+                    </div>
+                }
+            </div>
+            <div class="mt-4 text-center">
+                <a href="/Products" class="btn btn-outline-secondary">Back to Products</a>
+            </div>
+        </div>
+    </div>
+}

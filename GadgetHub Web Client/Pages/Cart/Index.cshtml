@@ -1,0 +1,57 @@
+﻿@page
+@model GadgetHub_Web_Client.Pages.Cart.IndexModel
+@{
+    ViewData["Title"] = "Your Cart";
+}
+
+<h2 class="mb-4 text-center fw-bold" style="color:#2563eb;">Your Cart</h2>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger text-center">@Model.Error</div>
+}
+else if (Model.CartItems.Count == 0)
+{
+    <div class="alert alert-warning text-center">Your cart is empty.</div>
+}
+else
+{
+    <form method="post">
+        <table class="table table-bordered table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Product</th>
+                    <th>Price (LKR)</th>
+                    <th>Quantity</th>
+                    <th>Total (LKR)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.CartItems)
+                {
+                    <tr>
+                        <td>
+                            <img src="https://localhost:7017/images/products/@(item.ImageFileName ?? $"{item.ProductID}.jpg")" alt="@item.ProductName" style="width:60px;height:60px;object-fit:cover;" />
+                        </td>
+                        <td>@item.ProductName</td>
+                        <td>@String.Format("{0:N2}", item.Price)</td>
+                        <td>@item.Quantity</td>
+                        <td>@String.Format("{0:N2}", item.Price * item.Quantity)</td>
+                        <td>
+                            <button type="submit" name="handler" value="Remove" formaction="?handler=Remove&cartItemId=@item.CartItemID" class="btn btn-danger btn-sm">Remove</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="text-end fw-bold">
+            Total: Rs. @String.Format("{0:N2}", Model.CartItems.Sum(i => i.Price * i.Quantity))
+        </div>
+        <div class="mt-4 d-flex justify-content-between">
+            <button type="submit" name="handler" value="Clear" formaction="?handler=Clear" class="btn btn-warning">Clear Cart</button>
+            <button type="submit" name="handler" value="Checkout" formaction="?handler=Checkout" class="btn btn-success">Checkout</button>
+        </div>
+    </form>
+}

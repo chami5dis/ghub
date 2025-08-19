@@ -1,0 +1,66 @@
+﻿@page
+@model GadgetHub_Web_Client.Pages.Admin.DashboardModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Administrator Dashboard";
+}
+<div class="row dashboard-cards">
+    <div class="col-md-3">
+        <div class="dashboard-card">
+            <div class="icon"><i class="fas fa-users"></i></div>
+            <div class="count">@Model.CustomerCount</div>
+            <div class="label">Customers</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card">
+            <div class="icon"><i class="fas fa-user-tie"></i></div>
+            <div class="count">@Model.DistributorCount</div>
+            <div class="label">Distributors</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card">
+            <div class="icon"><i class="fas fa-user-shield"></i></div>
+            <div class="count">@Model.AdminCount</div>
+            <div class="label">Admins</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card">
+            <div class="icon"><i class="fas fa-boxes"></i></div>
+            <div class="count">@Model.ProductCount</div>
+            <div class="label">Products</div>
+        </div>
+    </div>
+</div>
+<div class="row dashboard-cards">
+    <div class="col-md-3">
+        <div class="dashboard-card">
+            <div class="icon"><i class="fas fa-shopping-cart"></i></div>
+            <div class="count">@Model.OrderCount</div>
+            <div class="label">Total Orders</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card">
+            <div class="icon"><i class="fas fa-hourglass-half"></i></div>
+            <div class="count">@Model.PendingOrderCount</div>
+            <div class="label">Pending Orders</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card">
+            <div class="icon"><i class="fas fa-file-signature"></i></div>
+            <div class="count">@Model.QuotationRequestCount</div>
+            <div class="label">Quotation Requests</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card">
+            <div class="icon"><i class="fas fa-truck"></i></div>
+            <div class="count">@Model.DistributorOrderCount</div>
+            <div class="label">Distributor Orders</div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+﻿@page
+@model GadgetHub_Web_Client.Pages.IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Hero Section -->
+<div class="p-5 mb-4 bg-light rounded-3 shadow-sm" style="background: linear-gradient(90deg, #2563eb 0%, #1e293b 100%); color: #fff;">
+    <div class="container py-5">
+        <h1 class="display-3 fw-bold mb-3">Welcome to The Gadget Hub</h1>
+        <p class="lead mb-4">Discover the latest gadgets, tech, and accessories from top brands. Shop smart, shop The Gadget Hub!</p>
+        <a class="btn btn-warning btn-lg fw-bold" href="/Products">Browse All Products</a>
+    </div>
+</div>
+
+<!-- Product Preview Grid -->
+<div class="container">
+    <h2 class="mb-4 text-center fw-bold" style="color:#2563eb;">Featured Products</h2>
+    <div class="row row-cols-1 row-cols-md-4 g-4">
+        @foreach (var product in Model.Products)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <img src="https://localhost:7017/images/products/@($"{product.ProductID}.jpg")" class="card-img-top" alt="@product.Name" style="height:180px;object-fit:cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">@product.Name</h5>
+                        <p class="card-text text-muted" style="font-size:0.95em;">@product.Brand</p>
+                        <p class="card-text fw-bold" style="color:#2563eb;">Rs. @String.Format("{0:N2}", product.Price)</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-center">
+                        <a href="/Products/Details/@product.ProductID" class="btn btn-outline-primary btn-sm">View Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

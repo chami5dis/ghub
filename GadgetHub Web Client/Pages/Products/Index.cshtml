@@ -1,0 +1,79 @@
+﻿@page
+@model GadgetHub_Web_Client.Pages.Products.IndexModel
+@{
+    ViewData["Title"] = "Products";
+}
+
+<h2 class="mb-4 text-center fw-bold" style="color:#2563eb;">All Products</h2>
+
+<!-- Search and Page Size Controls -->
+<div class="row mb-3 align-items-center">
+    <div class="col-md-6 mb-2 mb-md-0">
+        <form method="get" class="input-group">
+            <input type="hidden" name="pageSize" value="@Model.pageSize" />
+            <input type="text" name="search" class="form-control" placeholder="Search by name or brand..." value="@Model.Search" />
+            <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <form method="get" class="d-inline-block">
+            <input type="hidden" name="search" value="@Model.Search" />
+            <label for="pageSize" class="me-2 fw-semibold">Show</label>
+            <select id="pageSize" name="pageSize" class="form-select form-select-sm d-inline-block" style="width:auto;" onchange="this.form.submit()">
+                <option value="5" @(Model.pageSize == 5 ? "selected" : "")>5</option>
+                <option value="10" @(Model.pageSize == 10 ? "selected" : "")>10</option>
+                <option value="20" @(Model.pageSize == 20 ? "selected" : "")>20</option>
+                <option value="40" @(Model.pageSize == 40 ? "selected" : "")>40</option>
+            </select>
+            <span class="fw-semibold">per page</span>
+        </form>
+    </div>
+</div>
+
+@if (Model.Products.Count == 0)
+{
+    <div class="alert alert-warning text-center">No products found.</div>
+}
+
+<div class="row row-cols-1 row-cols-md-4 g-4">
+    @foreach (var product in Model.Products)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <img src="https://localhost:7017/images/products/@($"{product.ProductID}.jpg")" class="card-img-top" alt="@product.Name" style="height:180px;object-fit:cover;">
+                <div class="card-body">
+                    <h5 class="card-title">@product.Name</h5>
+                    <p class="card-text text-muted" style="font-size:0.95em;">@product.Brand</p>
+                    <p class="card-text fw-bold" style="color:#2563eb;">Rs. @String.Format("{0:N2}", product.Price)</p>
+                </div>
+                <div class="card-footer bg-transparent border-0 text-center">
+                    <a href="/Products/Details/@product.ProductID" class="btn btn-outline-primary btn-sm">View Details</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.pageNo == 1 ? "disabled" : "")">
+                <a class="page-link" href="?pageNo=@(Model.pageNo - 1)&pageSize=@Model.pageSize&search=@Model.Search" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(Model.pageNo == i ? "active" : "")">
+                    <a class="page-link" href="?pageNo=@i&pageSize=@Model.pageSize&search=@Model.Search">@i</a>
+                </li>
+            }
+            <li class="page-item @(Model.pageNo == Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="?pageNo=@(Model.pageNo + 1)&pageSize=@Model.pageSize&search=@Model.Search" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+}

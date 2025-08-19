@@ -1,0 +1,174 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Gadget Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, #2563eb 0%, #1e293b 100%);
+        }
+
+        .navbar-brand, .nav-link, .navbar-nav .nav-link.active {
+            color: #fff !important;
+        }
+
+        .footer {
+            background: #1e293b;
+            color: #fff;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .main-content {
+            min-height: 80vh;
+            padding-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">The Gadget Hub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto" id="mainNav">
+                    <!-- Common links -->
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Products">Products</a></li>
+                    <li class="nav-item" id="registerNav"><a class="nav-link" href="/Register">Register</a></li>
+                    <!-- Login dropdown (shown only if not logged in) -->
+                    <li class="nav-item dropdown" id="loginDropdownNav">
+                        <a class="nav-link dropdown-toggle" href="#" id="loginDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Login
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="loginDropdown">
+                            <li><a class="dropdown-item" href="/Account/CustomerLogin">Customer Login</a></li>
+                            <li><a class="dropdown-item" href="/Account/AdminLogin">Administrator Login</a></li>
+                            <li><a class="dropdown-item" href="/Account/DistributorLogin">Distributor Login</a></li>
+                        </ul>
+                    </li>
+                    <!-- Customer links -->
+                    <li class="nav-item d-none" id="cartNav"><a class="nav-link" href="/Cart">Cart</a></li>
+                    <li class="nav-item d-none" id="ordersNav"><a class="nav-link" href="/Orders">Orders</a></li>
+                    <li class="nav-item" id="notificationsNav">
+                        <a class="nav-link position-relative" href="/Notifications" id="notificationLink" style="display: inline-block;">
+                            Notifications
+                            <span id="notificationDot"
+                                  style="display: none; margin-left: 6px; vertical-align: middle; width: 10px; height: 10px; background: #dc3545; border-radius: 50%; display: inline-block; border: 2px solid #fff;">
+                            </span>
+                        </a>
+                    </li>
+                    <!-- Distributor links -->
+                    <li class="nav-item d-none" id="distributorDashboardNav"><a class="nav-link" href="/Distributor/Dashboard">Distributor Dashboard</a></li>
+                    <!-- Admin links -->
+                    <li class="nav-item d-none" id="adminDashboardNav"><a class="nav-link" href="/Admin/Dashboard">Administrator Dashboard</a></li>
+                    <!-- Logout (shown only if logged in) -->
+                    <li class="nav-item d-none" id="logoutNav"><a class="nav-link" href="#" onclick="logout();return false;">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="container main-content">
+        @RenderBody()
+    </div>
+    <footer class="footer">
+        <div class="container">
+            &copy; @DateTime.Now.Year The Gadget Hub &middot; Powered by ASP.NET Core Razor Pages
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Helper to get cookie value
+        function getCookie(name) {
+            let match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+            if (match) return decodeURIComponent(match[2]);
+            return null;
+        }
+
+        // Show/hide nav links based on userRole cookie
+        function updateNav() {
+            var userRole = getCookie('userRole');
+            // Hide all role-based links first
+            document.getElementById('cartNav').classList.add('d-none');
+            document.getElementById('ordersNav').classList.add('d-none');
+            document.getElementById('notificationsNav').classList.add('d-none');
+            document.getElementById('distributorDashboardNav').classList.add('d-none');
+            document.getElementById('adminDashboardNav').classList.add('d-none');
+            document.getElementById('logoutNav').classList.add('d-none');
+            document.getElementById('loginDropdownNav').classList.remove('d-none');
+            document.getElementById('registerNav').classList.remove('d-none');
+
+            if (userRole === "Customer") {
+                document.getElementById('cartNav').classList.remove('d-none');
+                document.getElementById('ordersNav').classList.remove('d-none');
+                document.getElementById('notificationsNav').classList.remove('d-none');
+                document.getElementById('logoutNav').classList.remove('d-none');
+                document.getElementById('loginDropdownNav').classList.add('d-none');
+                document.getElementById('registerNav').classList.add('d-none');
+            } else if (userRole === "Distributor") {
+                document.getElementById('distributorDashboardNav').classList.remove('d-none');
+                document.getElementById('logoutNav').classList.remove('d-none');
+                document.getElementById('loginDropdownNav').classList.add('d-none');
+                document.getElementById('registerNav').classList.add('d-none');
+            } else if (userRole === "Admin") {
+                document.getElementById('adminDashboardNav').classList.remove('d-none');
+                document.getElementById('logoutNav').classList.remove('d-none');
+                document.getElementById('loginDropdownNav').classList.add('d-none');
+                document.getElementById('registerNav').classList.add('d-none');
+            }
+        }
+
+        // Logout function: remove cookies and reload
+        function logout() {
+            document.cookie = "jwtToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            document.cookie = "userRole=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            window.location.href="/"
+        }
+
+        // Run on page load
+        updateNav();
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var notificationDot = document.getElementById("notificationDot");
+            if (!notificationDot) return;
+
+            function getCookie(name) {
+                let match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+                if (match) return decodeURIComponent(match[2]);
+                return null;
+            }
+            var jwt = getCookie('jwtToken');
+            var customerId = getCookie('customerId');
+            if (!jwt || !customerId) return;
+
+            fetch("https://localhost:7017/api/notifications/by-customer/" + customerId, {
+                headers: { "Authorization": "Bearer " + jwt }
+            })
+                .then(resp => resp.ok ? resp.json() : [])
+                .then(data => {
+                    if (Array.isArray(data) && data.some(n => n.readStatus === false)) {
+                        notificationDot.style.display = "inline-block";
+                    } else {
+                        notificationDot.style.display = "none";
+                    }
+                })
+                .catch(() => { /* ignore errors */ });
+        });
+    </script>
+
+</body>
+</html>
